@@ -46,7 +46,7 @@ def text_to_speech(text: str, voice: str) -> bytes:
     return response.content
 
 # Helper: Build &amp; Run CrewAI Workflow
-def run_crew(user_prompt: str) -&gt; str:
+def run_crew(user_prompt: str) -> str:
     researcher = Agent(
         role="Senior Research Analyst",
         goal="Gather accurate, relevant insights and structure key facts for the user's voice request.",
