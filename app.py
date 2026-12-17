@@ -27,7 +27,7 @@ os.environ["OPENAI_API_KEY"] = openai_api_key
 client = OpenAI(api_key=openai_api_key)
 
 # Helper: Transcribe Audio using OpenAI Whisper
-def transcribe_audio(audio_bytes) -&gt; str:
+def transcribe_audio(audio_bytes) ->; str:
     audio_file = io.BytesIO(audio_bytes)
     audio_file.name = "voice_command.wav"
     transcript = client.audio.transcriptions.create(
