@@ -37,7 +37,7 @@ def transcribe_audio(audio_bytes) -> str:
     return transcript.text
 
 # Helper: Synthesize Speech using OpenAI TTS
-def text_to_speech(text: str, voice: str) ->; bytes:
+def text_to_speech(text: str, voice: str) -> bytes:
     response = client.audio.speech.create(
         model="tts-1",
         voice=voice,
