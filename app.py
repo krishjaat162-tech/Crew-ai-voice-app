@@ -3,7 +3,7 @@ import tempfile
 import streamlit as st
 from gtts import gTTS
 import speech_recognition as sr
-from langchain_google_genai import ChatGoogleGenerativeAl
+from crewai import Agent, Task, Crew, LLM
 
 # 1. Configure Streamlit Page
 st.set_page_config(page_title="Free Voice AI Assistant (CrewAI + Google TTS)", page_icon="🎙️")
@@ -53,7 +53,7 @@ def text_to_speech(text: str) -> str:
 
 # 5. Helper: Run CrewAI Agents with the chosen free LLM
 def run_crewai(prompt: str, llm_model: str) -> str:
-    Ilm = ChatGoogleGenerativeAI(model=IIm_model)
+    LLM(model="gemini-1.5-flash", api_key=api_key)
 
     researcher = Agent(
         role="Helpful Voice Researcher",
