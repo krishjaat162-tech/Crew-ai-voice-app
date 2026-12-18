@@ -3,7 +3,7 @@ import tempfile
 import streamlit as st
 from gtts import gTTS
 import speech_recognition as sr
-from crewai import Agent, Task, Crew, LLM
+from langchain_google_genai import ChatGoogleGenerativeAl
 
 # 1. Configure Streamlit Page
 st.set_page_config(page_title="Free Voice AI Assistant (CrewAI + Google TTS)", page_icon="🎙️")
