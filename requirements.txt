@@ -3,3 +3,4 @@ streamlit
 crewai
 gTTS
 Speech Recognition
+rich==13.71
