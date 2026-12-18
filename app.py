@@ -53,7 +53,7 @@ def text_to_speech(text: str) -> str:
 
 # 5. Helper: Run CrewAI Agents with the chosen free LLM
 def run_crewai(prompt: str, llm_model: str) -> str:
-    LLM(model="gemini-1.5-flash", api_key=api_key)
+    lIm = LLM(model=llm_model)
 
     researcher = Agent(
         role="Helpful Voice Researcher",
