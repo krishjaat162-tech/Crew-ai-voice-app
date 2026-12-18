@@ -24,7 +24,7 @@ with st.sidebar:
         model_name = st.text_input("Gemini Model", value="gemini/gemini-2.5-flash")
 
 # 3. Helper: Speech-to-Text (STT) using free SpeechRecognition / Open-Source Whisper
-def transcribe_audio(audio_bytes) -&gt; str:
+def transcribe_audio(audio_bytes) -> str:
     recognizer = sr.Recognizer()
     with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as tmp_audio:
         tmp_audio.write(audio_bytes)
