@@ -3,4 +3,4 @@ streamlit
 crewai
 gTTS
 SpeechRecognition
-
+langchain-google-genai
