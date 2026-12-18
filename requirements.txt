@@ -2,3 +2,4 @@ openai
 streamlit
 crewai
 gTTS
+Speech Recognition
