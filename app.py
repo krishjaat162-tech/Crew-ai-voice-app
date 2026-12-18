@@ -45,7 +45,7 @@ def transcribe_audio(audio_bytes) -> str:
             os.remove(tmp_path)
 
 # 4. Helper: Text-to-Speech (TTS) using free Google TTS (gTTS)
-def text_to_speech(text: str) -&gt; str:
+def text_to_speech(text: str) -> str:
     tts = gTTS(text=text, lang="en", slow=False)
     tmp_mp3 = tempfile.NamedTemporaryFile(delete=False, suffix=".mp3")
     tts.save(tmp_mp3.name)
