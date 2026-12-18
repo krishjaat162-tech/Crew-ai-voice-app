@@ -55,7 +55,7 @@ def text_to_speech(text: str) -> str:
 def run_crewai(prompt: str, llm_model: str) -> str:
  llm = LLM (model=llm_model)
 
-    researcher = Agent(
+        researcher = Agent(
         role="Helpful Voice Researcher",
         goal="Provide accurate, concise, and conversational answers suitable for audio playback.",
         backstory="You are a friendly AI assistant designed to answer spoken questions clearly without heavy markdown formatting.",
