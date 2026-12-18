@@ -1,119 +1,109 @@
-
 import os
-import io
+import tempfile
 import streamlit as st
-from openai import OpenAI
-from crewai import Agent, Task, Crew, Process
+from gtts import gTTS
+import speech_recognition as sr
+from crewai import Agent, Task, Crew, LLM
 
-# Page Configuration
-st.set_page_config(page_title="CrewAI Voice Assistant", page_icon="🎙️", layout="wide")
-st.title("🎙️ CrewAI Voice-Enabled Multi-Agent App")
-st.markdown("Speak a command to orchestrate your CrewAI agents, and listen to their final response.")
+# 1. Configure Streamlit Page
+st.set_page_config(page_title="Free Voice AI Assistant (CrewAI + Google TTS)", page_icon="🎙️")
+st.title("🎙️ Voice-Enabled CrewAI Assistant")
+st.markdown("Powered by **CrewAI**, **Ollama (Local Open-Source LLM)**, **SpeechRecognition**, and **Google TTS (gTTS)** — zero OpenAI API costs!")
 
-# Sidebar for API Keys &amp; Settings
+# 2. Sidebar for Model Selection (Free Local Ollama or Free Tier Gemini)
 with st.sidebar:
-    st.header("Configuration")
-    openai_api_key = st.text_input("OpenAI API Key", type="password", value=os.getenv("OPENAI_API_KEY", ""))
-    enable_tts = st.checkbox("Read Final Response Aloud (TTS)", value=True)
-    voice_choice = st.selectbox("TTS Voice", ["alloy", "echo", "fable", "onyx", "nova", "shimmer"], index=4)
-    st.markdown("---")
-    st.markdown("**Required Packages:**\n`pip install streamlit crewai openai`")
+    st.header("⚙️ Free LLM Settings")
+    provider = st.selectbox("Choose Free LLM Provider", ["Ollama (100% Local &amp; Free)", "Google Gemini (Free Tier API)"])
+    if provider == "Ollama (100% Local &amp; Free)":
+        model_name = st.text_input("Ollama Model", value="ollama/llama3.2")
+        st.info("Ensure Ollama is running locally (e.g., `ollama run llama3.2`).")
+    else:
+        api_key = st.text_input("Gemini API Key", type="password")
+        if api_key:
+            os.environ["GEMINI_API_KEY"] = api_key
+        model_name = st.text_input("Gemini Model", value="gemini/gemini-2.5-flash")
 
-if not openai_api_key:
-    st.warning("Please enter your OpenAI API key in the sidebar (or set OPENAI_API_KEY) to begin.")
-    st.stop()
+# 3. Helper: Speech-to-Text (STT) using free SpeechRecognition / Open-Source Whisper
+def transcribe_audio(audio_bytes) -&gt; str:
+    recognizer = sr.Recognizer()
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as tmp_audio:
+        tmp_audio.write(audio_bytes)
+        tmp_path = tmp_audio.name
 
-os.environ["OPENAI_API_KEY"] = openai_api_key
-client = OpenAI(api_key=openai_api_key)
+    try:
+        with sr.AudioFile(tmp_path) as source:
+            audio_data = recognizer.record(source)
+            # Uses free Google Web Speech API; can swap to recognizer.recognize_whisper(audio_data) for offline Whisper
+            return recognizer.recognize_google(audio_data)
+    except sr.UnknownValueError:
+        return ""
+    except Exception as e:
+        st.error(f"Transcription error: {e}")
+        return ""
+    finally:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
 
-# Helper: Transcribe Audio using OpenAI Whisper
-def transcribe_audio(audio_bytes) -> str:
-    audio_file = io.BytesIO(audio_bytes)
-    audio_file.name = "voice_command.wav"
-    transcript = client.audio.transcriptions.create(
-        model="whisper-1",
-        file=audio_file
-    )
-    return transcript.text
+# 4. Helper: Text-to-Speech (TTS) using free Google TTS (gTTS)
+def text_to_speech(text: str) -&gt; str:
+    tts = gTTS(text=text, lang="en", slow=False)
+    tmp_mp3 = tempfile.NamedTemporaryFile(delete=False, suffix=".mp3")
+    tts.save(tmp_mp3.name)
+    return tmp_mp3.name
 
-# Helper: Synthesize Speech using OpenAI TTS
-def text_to_speech(text: str, voice: str) -> bytes:
-    response = client.audio.speech.create(
-        model="tts-1",
-        voice=voice,
-        input=text[:4096]
-    )
-    return response.content
+# 5. Helper: Run CrewAI Agents with the chosen free LLM
+def run_crewai(prompt: str, llm_model: str) -&gt; str:
+    llm = LLM(model=llm_model)
 
-# Helper: Build &amp; Run CrewAI Workflow
-def run_crew(user_prompt: str) -> str:
     researcher = Agent(
-        role="Senior Research Analyst",
-        goal="Gather accurate, relevant insights and structure key facts for the user's voice request.",
-        backstory="You are an analytical researcher skilled at quickly breaking down spoken user requests into clear, actionable findings.",
-        verbose=True,
-        allow_delegation=False
+        role="Helpful Voice Researcher",
+        goal="Provide accurate, concise, and conversational answers suitable for audio playback.",
+        backstory="You are a friendly AI assistant designed to answer spoken questions clearly without heavy markdown formatting.",
+        llm=llm,
+        verbose=False
     )
 
-    strategist = Agent(
-        role="Executive Communicator &amp; Strategist",
-        goal="Synthesize research findings into a concise, clear, and spoken-friendly response.",
-        backstory="You excel at turning complex analysis into clear, well-structured answers suitable for reading or listening aloud.",
-        verbose=True,
-        allow_delegation=False
-    )
-
-    research_task = Task(
-        description=f"Analyze the following user command and gather comprehensive insights: '{user_prompt}'",
-        expected_output="A structured bulleted list of key facts, options, and recommendations.",
+    task = Task(
+        description=f"Answer the user's request concisely in 2-4 spoken sentences: {prompt}",
+        expected_output="A clear, natural-sounding spoken response.",
         agent=researcher
     )
 
-    summary_task = Task(
-        description="Using the researcher's findings, craft a clear, helpful, and direct final response for the user.",
-        expected_output="A concise, well-organized final answer ready to be displayed and read aloud.",
-        agent=strategist
-    )
-
-    crew = Crew(
-        agents=[researcher, strategist],
-        tasks=[research_task, summary_task],
-        process=Process.sequential,
-        verbose=True
-    )
-
+    crew = Crew(agents=[researcher], tasks=[task], verbose=False)
     result = crew.kickoff()
     return str(result)
 
-# UI: Voice Input &amp; Text Fallback
-st.subheader("1. Give Your Voice Command")
-audio_value = st.audio_input("Record a voice command")
-text_fallback = st.text_input("Or type a command manually:", placeholder="e.g., Plan a 3-day tech conference agenda in Tokyo")
+# 6. Main Streamlit Voice &amp; Text UI
+audio_input = st.audio_input("Record your question")
+text_input = st.chat_input("Or type your question here...")
 
-command_text = None
+user_query = None
 
-if audio_value is not None:
-    with st.spinner("Transcribing your voice command..."):
+if audio_input is not None:
+    with st.spinner("Transcribing your voice..."):
+        user_query = transcribe_audio(audio_input.getvalue())
+        if not user_query:
+            st.warning("Could not understand the audio. Please try speaking again.")
+elif text_input:
+    user_query = text_input
+
+if user_query:
+    with st.chat_message("user"):
+        st.write(user_query)
+
+    with st.spinner("CrewAI is thinking..."):
         try:
-            command_text = transcribe_audio(audio_value.getvalue())
-            st.success(f"**Transcribed Command:** {command_text}")
+            response_text = run_crewai(user_query, model_name)
         except Exception as e:
-            st.error(f"Transcription error: {e}")
-elif text_fallback.strip():
-    command_text = text_fallback.strip()
+            st.error(f"CrewAI execution failed: {e}")
+            response_text = None
 
-# Execute Crew on Command
-if command_text and st.button("Run CrewAI Agents", type="primary"):
-    st.subheader("2. Agent Execution &amp; Output")
-    with st.spinner("Agents are collaborating on your request..."):
-        try:
-            final_output = run_crew(command_text)
-            st.markdown("### Final Response")
-            st.write(final_output)
+    if response_text:
+        with st.chat_message("assistant"):
+            st.write(response_text)
+            with st.spinner("Generating Google TTS audio..."):
+                audio_file_path = text_to_speech(response_text)
+                st.audio(audio_file_path, format="audio/mp3", autoplay=True)
+                if os.path.exists(audio_file_path):
+                    os.remove(audio_file_path)
 
-            if enable_tts:
-                with st.spinner("Generating voice response..."):
-                    speech_bytes = text_to_speech(final_output, voice_choice)
-                    st.audio(speech_bytes, format="audio/mp3", autoplay=True)
-        except Exception as e:
-            st.error(f"Crew execution error: {e}")
