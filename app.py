@@ -52,25 +52,27 @@ def text_to_speech(text: str) -> str:
     return tmp_mp3.name
 
 # 5. Helper: Run CrewAI Agents with the chosen free LLM
-def run_crewai(prompt: str, llm_model: str) -> str:
- llm = LLM (model=llm_model)
-        researcher.   = Agent(
-        role="Helpful Voice Researcher",
-        goal="Provide accurate, concise, and conversational answers suitable for audio playback.",
-        backstory="You are a friendly AI assistant designed to answer spoken questions clearly without heavy markdown formatting.",
-        llm=llm,
-        verbose=False
-    )
+IIm = LLM(model=Ilm_model)
 
-    task = Task(
-        description=f"Answer the user's request concisely in 2-4 spoken sentences: {prompt}",
-        expected_output="A clear, natural-sounding spoken response.",
-        agent=researcher
-    )
+researcher = Agent( role="Helpful Voice Researcher",
 
-    crew = Crew(agents=[researcher], tasks=[task], verbose=False)
-    result = crew.kickoff()
-    return str(result)
+goal="Provide accurate, concise, and conversational answers suitable for audio playback.",
+
+backstory="You are a friendly Al assistant designed to answer spoken questions clearly without heavy markdown formatting.",
+
+Ilm=llm,
+
+verbose=False
+
+task = Task(
+
+description=f"Answer the user's request concisely in 2-4 spoken sentences: {prompt}",
+
+expected_output="A clear, natural-sounding spoken response.", agent=researcher
+
+crew = Crew(agents=[researcher], tasks=[task], verbose=False) result = crew.kickoff()
+
+return str(result)
 
 # 6. Main Streamlit Voice &amp; Text UI
 audio_input = st.audio_input("Record your question")
