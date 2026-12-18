@@ -52,7 +52,7 @@ def text_to_speech(text: str) -> str:
     return tmp_mp3.name
 
 # 5. Helper: Run CrewAI Agents with the chosen free LLM
-def run_crewai(prompt: str, llm_model: str) -&gt; str:
+def run_crewai(prompt: str, llm_model: str) -> str:
     llm = LLM(model=llm_model)
 
     researcher = Agent(
