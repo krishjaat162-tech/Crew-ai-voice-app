@@ -1,6 +1,3 @@
-openai
 streamlit
 crewai
-gTTS
-SpeechRecognition
-langchain-google-genai
+google-genai
